@@ -1,0 +1,54 @@
+import sys
+import heapq
+
+def solve():
+    data = sys.stdin.read().split()
+    if not data:
+        return
+    
+    m = int(data[0])
+    idx = 1
+    
+    withdrawn = set()
+    popularity = {}
+    heap = []
+    out = []
+    
+    heappush = heapq.heappush
+    heappop = heapq.heappop
+    
+    for _ in range(m):
+        op = data[idx]
+        if op == 'V':
+            c = int(data[idx + 1])
+            d = int(data[idx + 2])
+            idx += 3
+            if c not in withdrawn:
+                new_p = popularity.get(c, 0) + d
+                popularity[c] = new_p
+                heappush(heap, (-new_p, c))
+                
+        elif op == 'R':
+            c = int(data[idx + 1])
+            idx += 2
+            withdrawn.add(c)
+            popularity.pop(c, None)
+            
+        else:  # op == 'Q'
+            idx += 1
+            while heap:
+                neg_p, c = heap[0]
+                if c in withdrawn or popularity.get(c) != -neg_p:
+                    heappop(heap)
+                else:
+                    break
+            
+            if not heap:
+                out.append("NONE")
+            else:
+                out.append(f"{heap[0][1]} {-heap[0][0]}")
+                
+    sys.stdout.write("\n".join(out) + ("\n" if out else ""))
+
+if __name__ == '__main__':
+    solve()
